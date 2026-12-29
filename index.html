@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProSEC: Prototype-Guided Self-Excluded Contrast Network for Video Summarization</title>
+  <meta name="description" content="ProSEC unifies duration-balanced global prototype context (BPCM) with context-guided self-excluded long-range frame contrast (SECM) for visual video summarization across SumMe, TVSum, VideoXum, and Mr. HiSum.">
+  <meta name="keywords" content="Video Summarization, ProSEC, Prototype Context Modeling, Self-Excluded Contrast, Spatiotemporal Modeling, SumMe, TVSum, VideoXum, Mr. HiSum">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://prosec-sum.github.io/">
+  <meta property="og:title" content="ProSEC: Prototype-Guided Self-Excluded Contrast Network for Video Summarization">
+  <meta property="og:description" content="Duration-balanced global scene context paired with context-guided self-excluded long-range frame contrast for visual video summarization.">
+  <meta property="og:image" content="https://prosec-sum.github.io/static/images/social_preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ProSEC: Prototype-Guided Self-Excluded Contrast Network for Video Summarization">
+  <meta name="twitter:description" content="Duration-balanced global prototype context and context-guided self-excluded frame contrast for video summarization.">
+  <meta name="twitter:image" content="https://prosec-sum.github.io/static/images/social_preview.png">
+
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="alternate icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+</head>
+<body>
+
+  <!-- Minimal Sticky Navigation -->
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="nav-brand-dot"></span>
+        <span>ProSEC</span>
+      </a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#diagnostics">Diagnostics</a>
+        <a href="#qualitative">Qualitative</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-header" id="top">
+    <div class="page-container">
+      <div class="venue-pill">
+        <i class="fas fa-film"></i>
+        <span>Visual Video Summarization &middot; Project Page</span>
+      </div>
+
+      <h1 class="paper-title">
+        <span class="accent-word">ProSEC</span>: Prototype-Guided Self-Excluded Contrast Network for Video Summarization
+      </h1>
+
+      <div class="action-links">
+        <span class="action-btn action-btn-muted" title="Paper link will be added upon publication">
+          <i class="fas fa-file-pdf"></i>
+          <span>Paper (Coming Soon)</span>
+        </span>
+        <a href="https://github.com/prosec-sum/ProSEC" target="_blank" rel="noopener" class="action-btn action-btn-primary">
+          <i class="fab fa-github"></i>
+          <span>Code</span>
+        </a>
+        <a href="https://github.com/prosec-sum/ProSEC/releases/tag/v1.0" target="_blank" rel="noopener" class="action-btn action-btn-outline">
+          <i class="fas fa-download"></i>
+          <span>Checkpoints</span>
+        </a>
+        <a href="#results" class="action-btn action-btn-outline">
+          <i class="fas fa-chart-bar"></i>
+          <span>Benchmarks</span>
+        </a>
+        <a href="#diagnostics" class="action-btn action-btn-outline">
+          <i class="fas fa-microscope"></i>
+          <span>Stress Test &amp; Diagnostics</span>
+        </a>
+        <a href="#bibtex" class="action-btn action-btn-outline">
+          <i class="fas fa-quote-right"></i>
+          <span>BibTeX</span>
+        </a>
+      </div>
+
+      <!-- 4 Key Highlights -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">SumMe (5-Fold)</div>
+          <div class="kpi-value">&tau; 0.299 / &rho; 0.334</div>
+          <div class="kpi-sub">Kendall's &tau; / Spearman's &rho;</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">TVSum (5-Fold)</div>
+          <div class="kpi-value">&tau; 0.214 / &rho; 0.280</div>
+          <div class="kpi-sub">Kendall's &tau; / Spearman's &rho;</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">VideoXum (15% Budget)</div>
+          <div class="kpi-value">23.8% F<sub>1</sub> &middot; &tau; 0.206</div>
+          <div class="kpi-sub"><em>F</em><sub>1</sub>-score &middot; Kendall's &tau;</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mr. HiSum (Test)</div>
+          <div class="kpi-value">65.40% / 34.36%</div>
+          <div class="kpi-sub">mAP<sub>50</sub> / mAP<sub>15</sub></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Motivation / Teaser Figure -->
+  <section class="band">
+    <div class="page-container">
+      <div class="narrow-container">
+        <div class="fig-card fig-narrow">
+          <img src="static/images/fig_motivation.png" alt="Motivation of ProSEC illustrating duration-balanced global scene context and context-guided self-excluded long-range frame contrast">
+          <div class="fig-caption">
+            <strong>Fig. 1. Motivation of ProSEC.</strong> A recurring scene (<em>S</em><sub>1</sub>) is interleaved with shorter, distinct segments (<em>S</em><sub>2</sub> and <em>S</em><sub>3</sub>), illustrating uneven temporal redundancy. ProSEC integrates <strong>(a)</strong> duration-balanced global scene context via a uniformly weighted prototype reference and explicit duration encoding, and <strong>(b)</strong> prototype-guided long-range frame contrast via local temporal exclusion. <em>(Click any figure to zoom.)</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="band band-alt" id="abstract">
+    <div class="page-container">
+      <div class="narrow-container">
+        <h2 class="section-heading">Abstract</h2>
+        <p class="abstract-body">
+          Video summarization aims to condense lengthy videos into concise summaries that preserve representative content and salient moments. However, temporal redundancy poses two challenges to visual sequence modeling. Globally, prolonged or recurring scenes can dominate frame-level aggregation, biasing global context representations. Locally, strong correlations among neighboring frames can concentrate attention on the immediate temporal neighborhood, weakening the discrimination of salient visual changes. To address these challenges, we propose a Prototype-Guided Self-Excluded Contrast Network (ProSEC) that integrates duration-balanced global scene modeling with fine-grained temporal contrast. Specifically, a Balanced Prototype Context Module (BPCM) consolidates non-contiguous recurring scenes into compact directional prototypes and combines a uniformly weighted prototype reference with explicit duration encoding to mitigate frame-count dominance. A Self-Excluded Contrast Module (SECM) operates directly on unsmoothed frame features and excludes a local temporal window to construct temporally distant references. Guided by the resulting prototype context, SECM adaptively integrates appearance and temporal dynamics contrasts to distinguish informative visual changes from irrelevant fluctuations. Extensive experiments on four benchmarks demonstrate that ProSEC achieves the highest rank correlations among the compared visual-only methods on SumMe and TVSum, attains an <em>F</em><sub>1</sub>-score of 23.8% on VideoXum, and delivers competitive performance on Mr.&nbsp;HiSum with marginal increases in parameter count and MACs.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method / Architecture -->
+  <section class="band" id="method">
+    <div class="page-container">
+      <h2 class="section-heading">Method Overview</h2>
+
+      <div class="fig-card">
+        <img src="static/images/fig_architecture.png" alt="Architecture of ProSEC showing overall pipeline, Balanced Prototype Context Module (BPCM), and Self-Excluded Contrast Module (SECM)">
+        <div class="fig-caption">
+          <strong>Fig. 2. Architecture of the proposed ProSEC.</strong> <strong>(a)</strong> Overall framework: dual-level gated fusion integrates global scene context and fine-grained frame contrast for frame importance prediction. <strong>(b)</strong> Balanced Prototype Context Module (BPCM): visually similar frames across non-contiguous segments are consolidated into compact prototypes, combining a uniformly weighted prototype reference with explicit duration encoding to generate context updates &Delta;<em>U</em> and context queries <em>Q</em>. <strong>(c)</strong> Self-Excluded Contrast Module (SECM): local temporal exclusion enables each frame to be contrasted with temporally distant references in appearance and local temporal dynamics, adaptively fused under prototype context <em>Q</em> to produce <em>Z</em>.
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <h3>Balanced Prototype Context Module (BPCM)</h3>
+          <p>
+            BPCM groups <em>T</em> frame-level spatiotemporal features into <em>K</em>&nbsp;&ll;&nbsp;<em>T</em> directional prototypes based on visual similarity, consolidating recurring scenes across non-contiguous segments. By combining a uniformly weighted prototype reference with explicit cluster-duration encoding, BPCM mitigates duration bias while allowing the model to learn how relative scene duration informs importance prediction.
+          </p>
+        </div>
+
+        <div class="method-card accent-teal">
+          <h3>Self-Excluded Contrast Module (SECM)</h3>
+          <p>
+            SECM operates directly on unsmoothed input features and excludes a local temporal window to construct temporally distant references. It then contrasts each frame with its references in terms of both visual appearance and local temporal dynamics. The global prototype context provided by BPCM guides the adaptive fusion of these complementary contrasts, enabling ProSEC to distinguish informative visual changes from irrelevant fluctuations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantitative Results (Interactive Tabbed Publication Tables) -->
+  <section class="band band-alt" id="results">
+    <div class="page-container" data-tab-group="benchmarks">
+      <h2 class="section-heading">Benchmark Results &amp; Ablations</h2>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn is-active" data-tab-target="tab-summe-tvsum" role="tab" aria-selected="true">SumMe &amp; TVSum</button>
+        <button class="tab-btn" data-tab-target="tab-videoxum" role="tab" aria-selected="false">VideoXum (15%)</button>
+        <button class="tab-btn" data-tab-target="tab-mrhisum" role="tab" aria-selected="false">Mr. HiSum</button>
+        <button class="tab-btn" data-tab-target="tab-ablation" role="tab" aria-selected="false">Ablations</button>
+        <button class="tab-btn" data-tab-target="tab-efficiency" role="tab" aria-selected="false">Efficiency</button>
+      </div>
+
+      <!-- Tab 1: SumMe & TVSum -->
+      <div class="tab-panel is-active" id="tab-summe-tvsum">
+        <div class="pub-table-wrap">
+          <div class="pub-table-title">Table I. Performance Comparison on SumMe and TVSum. Best and second-best visual-only results are in <strong>bold</strong> and <span class="second-best">underlined</span>.</div>
+          <table class="pub-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-left">Method</th>
+                <th rowspan="2" class="col-left">Venue</th>
+                <th colspan="2">SumMe</th>
+                <th colspan="2">TVSum</th>
+              </tr>
+              <tr>
+                <th>&tau;&uarr;</th>
+                <th>&rho;&uarr;</th>
+                <th>&tau;&uarr;</th>
+                <th>&rho;&uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Random</td><td class="col-left">CVPR'19</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+              <tr><td>Human</td><td class="col-left">CVPR'19</td><td>0.205</td><td>0.213</td><td>0.177</td><td>0.204</td></tr>
+              <tr class="group-row"><td colspan="6">Multimodal / Pretraining / LLM-Based Methods</td></tr>
+              <tr><td>MSVA</td><td class="col-left">ICME'21</td><td>0.200</td><td>0.230</td><td>0.190</td><td>0.210</td></tr>
+              <tr><td>Joint-VA</td><td class="col-left">ICCV'21</td><td>0.230</td><td>0.256</td><td>0.166</td><td>0.220</td></tr>
+              <tr><td>UMT</td><td class="col-left">CVPR'22</td><td>0.241</td><td>0.268</td><td>0.179</td><td>0.235</td></tr>
+              <tr><td>SSPVS</td><td class="col-left">WACV'23</td><td>0.192</td><td>0.257</td><td>0.181</td><td>0.238</td></tr>
+              <tr><td>VideoGraph</td><td class="col-left">IJCV'25</td><td>--</td><td>--</td><td>0.204</td><td>0.242</td></tr>
+              <tr><td>LLMVS</td><td class="col-left">CVPR'25</td><td>0.253</td><td>0.282</td><td>0.211</td><td>0.275</td></tr>
+              <tr><td>TripleSumm (Full)</td><td class="col-left">ICLR'26</td><td>0.265</td><td>0.296</td><td>0.211</td><td>0.275</td></tr>
+              <tr><td>TripleSumm (MoSu)</td><td class="col-left">ICLR'26</td><td>0.282</td><td>0.314</td><td>0.217</td><td>0.282</td></tr>
+              <tr><td>HAS</td><td class="col-left">ECCV'26</td><td>0.298</td><td>0.335</td><td>0.224</td><td>0.299</td></tr>
+              <tr class="group-row"><td colspan="6">Visual-Only Methods</td></tr>
+              <tr><td>VASNet</td><td class="col-left">ACCVW'18</td><td>0.160</td><td>0.170</td><td>0.160</td><td>0.170</td></tr>
+              <tr><td>DMASum</td><td class="col-left">ACM MM'20</td><td>0.063</td><td>0.089</td><td><span class="second-best">0.203</span></td><td><span class="second-best">0.267</span></td></tr>
+              <tr><td>DSNet-AB</td><td class="col-left">TIP'21</td><td>0.051</td><td>0.059</td><td>0.108</td><td>0.129</td></tr>
+              <tr><td>PGL-SUM</td><td class="col-left">ISM'21</td><td>0.192</td><td>0.213</td><td>0.157</td><td>0.206</td></tr>
+              <tr><td>RR-STG</td><td class="col-left">TIP'22</td><td>0.211</td><td>0.234</td><td>0.162</td><td>0.212</td></tr>
+              <tr><td>MAAM</td><td class="col-left">CVPRW'23</td><td>--</td><td>--</td><td>0.179</td><td>0.236</td></tr>
+              <tr><td>VSS-Net</td><td class="col-left">TCSVT'24</td><td>--</td><td>--</td><td>0.190</td><td>0.249</td></tr>
+              <tr><td>CSTA</td><td class="col-left">CVPR'24</td><td>0.246</td><td>0.274</td><td>0.194</td><td>0.255</td></tr>
+              <tr><td>DDPM-VS</td><td class="col-left">AAAI'25</td><td>0.221</td><td>0.252</td><td>0.179</td><td>0.238</td></tr>
+              <tr><td>SummDiff</td><td class="col-left">ICCV'25</td><td><span class="second-best">0.256</span></td><td><span class="second-best">0.285</span></td><td>0.195</td><td>0.255</td></tr>
+              <tr class="highlight-row"><td>ProSEC (Ours)</td><td class="col-left">--</td><td>0.299</td><td>0.334</td><td>0.214</td><td>0.280</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: VideoXum -->
+      <div class="tab-panel" id="tab-videoxum">
+        <div class="pub-table-wrap">
+          <div class="pub-table-title">Table II. Performance Comparison on VideoXum (15% Budget). Best and second-best learned results are in <strong>bold</strong> and <span class="second-best">underlined</span>.</div>
+          <table class="pub-table">
+            <thead>
+              <tr>
+                <th class="col-left">Method</th>
+                <th class="col-left">Venue</th>
+                <th>F<sub>1</sub> (%)&uarr;</th>
+                <th>&tau;&uarr;</th>
+                <th>&rho;&uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Frozen-BLIP</td><td class="col-left">TMM'24</td><td>16.1</td><td>0.008</td><td>0.011</td></tr>
+              <tr><td>Human (LOO)</td><td class="col-left">TMM'24</td><td>33.8</td><td>0.305</td><td>0.336</td></tr>
+              <tr class="group-row"><td colspan="5">Multimodal / Cross-Modal Methods</td></tr>
+              <tr><td>CLIP-It</td><td class="col-left">NeurIPS'21</td><td>22.8</td><td>0.154</td><td>0.203</td></tr>
+              <tr><td>A2Summ</td><td class="col-left">CVPR'23</td><td>21.3</td><td>0.145</td><td>0.193</td></tr>
+              <tr><td>VTSUM-BLIP</td><td class="col-left">TMM'24</td><td>23.5</td><td><span class="second-best">0.196</span></td><td><span class="second-best">0.258</span></td></tr>
+              <tr><td>SD-VSum</td><td class="col-left">ACM MM'25</td><td><span class="second-best">23.6</span></td><td>0.188</td><td>0.247</td></tr>
+              <tr class="group-row"><td colspan="5">Visual-Only Methods</td></tr>
+              <tr><td>PGL-SUM</td><td class="col-left">ISM'21</td><td>22.1</td><td>0.153</td><td>0.203</td></tr>
+              <tr><td>VSUM-BLIP</td><td class="col-left">TMM'24</td><td>23.1</td><td>0.185</td><td>0.246</td></tr>
+              <tr><td>CSTA</td><td class="col-left">CVPR'24</td><td>23.5</td><td>0.176</td><td>0.233</td></tr>
+              <tr class="highlight-row"><td>ProSEC (Ours)</td><td class="col-left">--</td><td>23.8</td><td>0.206</td><td>0.272</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Mr. HiSum -->
+      <div class="tab-panel" id="tab-mrhisum">
+        <div class="pub-table-wrap">
+          <div class="pub-table-title">Table III. Performance Comparison on Mr.&nbsp;HiSum. Best and second-best results are in <strong>bold</strong> and <span class="second-best">underlined</span>.</div>
+          <table class="pub-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-left">Method</th>
+                <th rowspan="2" class="col-left">Venue</th>
+                <th colspan="2">Summarization</th>
+                <th colspan="2">Highlight mAP (%)</th>
+              </tr>
+              <tr>
+                <th>&tau;&uarr;</th>
+                <th>&rho;&uarr;</th>
+                <th>mAP<sub>50</sub>&uarr;</th>
+                <th>mAP<sub>15</sub>&uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>SUM-GAN</td><td class="col-left">CVPR'17</td><td>0.067</td><td>0.095</td><td>56.62</td><td>23.56</td></tr>
+              <tr><td>VASNet</td><td class="col-left">ACCVW'18</td><td>0.069</td><td>0.102</td><td>58.69</td><td>25.28</td></tr>
+              <tr><td>AC-SUM-GAN</td><td class="col-left">TCSVT'21</td><td>0.012</td><td>0.018</td><td>55.35</td><td>21.88</td></tr>
+              <tr><td>PGL-SUM</td><td class="col-left">ISM'21</td><td>0.097</td><td>0.141</td><td>61.60</td><td>27.45</td></tr>
+              <tr><td>SL-module</td><td class="col-left">ICCV'21</td><td>0.060</td><td>0.088</td><td>58.63</td><td>24.95</td></tr>
+              <tr><td>iPTNet</td><td class="col-left">CVPR'22</td><td>0.020</td><td>0.029</td><td>55.53</td><td>22.74</td></tr>
+              <tr><td>A2Summ</td><td class="col-left">CVPR'23</td><td>0.121</td><td>0.172</td><td>63.20</td><td>32.34</td></tr>
+              <tr><td>CSTA</td><td class="col-left">CVPR'24</td><td>0.128</td><td>0.185</td><td>63.38</td><td>30.42</td></tr>
+              <tr><td>SummDiff</td><td class="col-left">ICCV'25</td><td><span class="second-best">0.175</span></td><td>0.238</td><td><span class="second-best">65.44</span></td><td>33.83</td></tr>
+              <tr><td>TripleSumm (Visual)</td><td class="col-left">ICLR'26</td><td><strong>0.187</strong></td><td><strong>0.258</strong></td><td><strong>67.16</strong></td><td><strong>35.57</strong></td></tr>
+              <tr class="highlight-row"><td>ProSEC (Ours)</td><td class="col-left">--</td><td><span class="second-best">0.175</span></td><td><span class="second-best">0.250</span></td><td>65.40</td><td><span class="second-best">34.36</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Ablations -->
+      <div class="tab-panel" id="tab-ablation">
+        <div class="split-grid-equal">
+          <div class="pub-table-wrap">
+            <div class="pub-table-title">Table IV. Module-Level Ablation of ProSEC on SumMe and TVSum. The best and second-best results are highlighted in <strong>bold</strong> and <span class="second-best">underlined</span>, respectively.</div>
+            <table class="pub-table compact">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="col-left">Variant</th>
+                  <th colspan="2">SumMe</th>
+                  <th colspan="2">TVSum</th>
+                </tr>
+                <tr><th>&tau;&uarr;</th><th>&rho;&uarr;</th><th>&tau;&uarr;</th><th>&rho;&uarr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Baseline<sup>*</sup></td><td>0.242</td><td>0.270</td><td>0.193</td><td>0.253</td></tr>
+                <tr><td>BPCM only (w/o SECM)</td><td>0.267</td><td>0.299</td><td>0.200</td><td>0.261</td></tr>
+                <tr><td>SECM only (w/o BPCM)</td><td>0.223</td><td>0.249</td><td>0.201</td><td>0.263</td></tr>
+                <tr><td>Shared <em>H</em> (SECM on <em>H</em>)</td><td><span class="second-best">0.279</span></td><td><span class="second-best">0.311</span></td><td>0.201</td><td>0.263</td></tr>
+                <tr><td>Frame-level MHSA (9.47M)</td><td>0.269</td><td>0.300</td><td><span class="second-best">0.206</span></td><td><span class="second-best">0.270</span></td></tr>
+                <tr class="highlight-row"><td>ProSEC (Full)</td><td>0.299</td><td>0.334</td><td>0.214</td><td>0.280</td></tr>
+              </tbody>
+            </table>
+            <div class="pub-table-note">
+              <sup>*</sup>Our reproduction of CSTA under the same training and evaluation settings.
+            </div>
+          </div>
+
+          <div class="pub-table-wrap">
+            <div class="pub-table-title">Table V. Component-Level Ablation of ProSEC on SumMe and TVSum. The best results are highlighted in <strong>bold</strong>.</div>
+            <table class="pub-table compact">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="col-left">Variant</th>
+                  <th colspan="2">SumMe</th>
+                  <th colspan="2">TVSum</th>
+                </tr>
+                <tr><th>&tau;&uarr;</th><th>&rho;&uarr;</th><th>&tau;&uarr;</th><th>&rho;&uarr;</th></tr>
+              </thead>
+              <tbody>
+                <tr class="group-row"><td colspan="5">BPCM Components</td></tr>
+                <tr><td>w/o duration cue (&pi;<sub><em>k</em></sub>)</td><td>0.251</td><td>0.280</td><td>0.204</td><td>0.266</td></tr>
+                <tr><td>Size-weighted mean (<em>g&#772;</em><sup>+</sup>)</td><td>0.265</td><td>0.296</td><td>0.210</td><td>0.275</td></tr>
+                <tr class="group-row"><td colspan="5">SECM Components</td></tr>
+                <tr><td>w/o local mask</td><td>0.257</td><td>0.287</td><td>0.202</td><td>0.265</td></tr>
+                <tr><td>Appearance view only</td><td>0.260</td><td>0.291</td><td>0.206</td><td>0.270</td></tr>
+                <tr><td>Dynamics view only</td><td>0.272</td><td>0.304</td><td>0.206</td><td>0.270</td></tr>
+                <tr><td>w/o scalar cues (&eta;<sub><em>i</em></sub><sup><em>v</em></sup>, &eta;<sub><em>i</em></sub><sup><em>p</em></sup>)</td><td>0.268</td><td>0.300</td><td>0.204</td><td>0.268</td></tr>
+                <tr><td>Sigmoid view gates</td><td>0.265</td><td>0.296</td><td>0.213</td><td>0.279</td></tr>
+                <tr class="group-row"><td colspan="5">Cross-Module Integration</td></tr>
+                <tr><td>w/o context guidance (<em>q<sub>i</sub></em>)</td><td>0.265</td><td>0.297</td><td>0.206</td><td>0.270</td></tr>
+                <tr><td>w/o feature modulation (<em>H&#771;</em>)</td><td>0.267</td><td>0.298</td><td>0.206</td><td>0.270</td></tr>
+                <tr class="highlight-row"><td>ProSEC (Full)</td><td>0.299</td><td>0.334</td><td>0.214</td><td>0.280</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Efficiency -->
+      <div class="tab-panel" id="tab-efficiency">
+        <div class="pub-table-wrap">
+          <div class="pub-table-title">Table VII. Computational Efficiency and Summarization Performance of ProSEC and Its Variants. Runtime is reported per video, and peak GPU memory usage is reported for inference/training. The best rank correlations are highlighted in <strong>bold</strong>.</div>
+          <table class="pub-table">
+            <thead>
+              <tr>
+                <th class="col-left">Model</th>
+                <th>Params (M)</th>
+                <th>MACs (G)</th>
+                <th>Infer (ms)</th>
+                <th>Train (ms)</th>
+                <th>VRAM Inf./Trn. (MB)</th>
+                <th>SumMe &tau;&uarr;</th>
+                <th>TVSum &tau;&uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Baseline</td><td>9.33</td><td>14.65</td><td>13.16</td><td>56.21</td><td>651.3 / 1912.3</td><td>0.242</td><td>0.193</td></tr>
+              <tr><td>BPCM only</td><td>9.40</td><td>14.68</td><td>16.50</td><td>61.25</td><td>652.1 / 1914.1</td><td>0.267</td><td>0.200</td></tr>
+              <tr><td>SECM only</td><td>9.43</td><td>14.70</td><td>16.79</td><td>65.22</td><td>651.7 / 1916.7</td><td>0.223</td><td>0.201</td></tr>
+              <tr><td>Frame-level MHSA</td><td>9.47</td><td>14.73</td><td>16.80</td><td>68.13</td><td>651.9 / 1920.2</td><td>0.269</td><td>0.206</td></tr>
+              <tr><td>ProSEC (<em>d</em> = 16)</td><td>9.39</td><td>14.68</td><td>18.96</td><td>70.73</td><td>651.6 / 1915.3</td><td>0.258</td><td>0.204</td></tr>
+              <tr class="highlight-row"><td>ProSEC (<em>d</em> = 32, Full)</td><td>9.47</td><td>14.71</td><td>18.59</td><td>70.36</td><td>651.9 / 1917.9</td><td>0.299</td><td>0.214</td></tr>
+              <tr><td>ProSEC (<em>d</em> = 64)</td><td>9.67</td><td>14.79</td><td>19.32</td><td>71.04</td><td>652.7 / 1929.3</td><td>0.275</td><td>0.208</td></tr>
+              <tr><td>ProSEC (<em>d</em> = 128)</td><td>10.27</td><td>15.01</td><td>18.80</td><td>70.44</td><td>655.1 / 1954.4</td><td>0.262</td><td>0.212</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Robustness & Mechanistic Diagnostics (Interactive Tabs) -->
+  <section class="band" id="diagnostics">
+    <div class="page-container" data-tab-group="diagnostics">
+      <h2 class="section-heading">Robustness &amp; Mechanistic Diagnostics</h2>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn is-active" data-tab-target="diag-stress" role="tab" aria-selected="true">Duration-Imbalance Stress Test &amp; Stratification</button>
+        <button class="tab-btn" data-tab-target="diag-mech" role="tab" aria-selected="false">Internal Representations</button>
+        <button class="tab-btn" data-tab-target="diag-sens" role="tab" aria-selected="false">Hyperparameter Sensitivity</button>
+      </div>
+
+      <!-- Diag Tab 1: Stress Test & Stratification -->
+      <div class="tab-panel is-active" id="diag-stress">
+        <div class="split-grid">
+          <div class="fig-card">
+            <img src="static/images/fig_stress_test.png" alt="Duration-imbalance stress test on SumMe and TVSum under 1x to 8x redundancy replication">
+            <div class="fig-caption">
+              <strong>Fig. 3. Robustness to increasing temporal redundancy</strong> on (a) SumMe and (b) TVSum. Kendall's &tau; is evaluated on the original frames after replicating a non-key segment with factors <em>m</em> &isin; {1, 2, 4, 8}.
+            </div>
+          </div>
+
+          <div class="pub-table-wrap">
+            <div class="pub-table-title">Table VI. Kendall's &tau; Under Different Degrees of Scene-Duration Imbalance. Numbers in parentheses indicate group sizes. Best results are in <strong>bold</strong>.</div>
+            <table class="pub-table compact">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="col-left">Variant</th>
+                  <th colspan="2">SumMe</th>
+                  <th colspan="2">TVSum</th>
+                </tr>
+                <tr>
+                  <th>Low (13)</th>
+                  <th>High (12)</th>
+                  <th>Low (25)</th>
+                  <th>High (25)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Frame-level MHSA</td><td>0.230</td><td>0.311</td><td>0.176</td><td>0.236</td></tr>
+                <tr><td>Size-weighted mean</td><td>0.232</td><td>0.301</td><td><strong>0.189</strong></td><td>0.232</td></tr>
+                <tr><td>w/o duration cue</td><td>0.226</td><td>0.277</td><td>0.178</td><td>0.229</td></tr>
+                <tr><td>BPCM only</td><td>0.208</td><td>0.332</td><td>0.167</td><td>0.233</td></tr>
+                <tr class="highlight-row"><td>ProSEC (Full)</td><td>0.255</td><td>0.345</td><td>0.178</td><td>0.251</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="prose-card">
+          <p>
+            We evaluate ProSEC under both artificially induced and naturally occurring temporal redundancy. For each test video in the controlled redundancy stress test, we select a KTS-aligned segment covering approximately 15% of its duration and excluding the top 15% of frames ranked by ground-truth importance. Annotations are used solely for segment selection. We append <em>m</em>&minus;1 copies of the segment, where <em>m</em>&isin;{1,&nbsp;2,&nbsp;4,&nbsp;8} denotes the replication factor. Models are evaluated without retraining using only predictions for the original frames.
+          </p>
+          <p>
+            As shown in Fig.&nbsp;3, ProSEC achieves the highest Kendall's &tau; across all replication factors on both benchmarks. On SumMe, increasing <em>m</em> from 1 to 8 reduces &tau; by 0.041 for ProSEC, compared with 0.066 for <em>Size-weighted mean</em> and 0.055 for <em>Frame-level MHSA</em>. Despite an initial drop at <em>m</em>=2, ProSEC partially recovers at higher replication factors. On TVSum, &tau; remains relatively stable (0.214 to 0.211). Inserting repeated segments at their original locations yields a similar ranking, with ProSEC achieving &tau; values of 0.223 on SumMe and 0.213 on TVSum at <em>m</em>=8.
+          </p>
+          <p>
+            For the stratified evaluation on real videos, we apply spherical <em>k</em>-means (<em>K</em>=4) to the original GoogLeNet features and use the maximum cluster occupancy max<sub><em>k</em></sub>(<em>n<sub>k</sub></em>/<em>T</em>) as a model-independent proxy for scene-duration imbalance, where <em>n<sub>k</sub></em> denotes the number of frames assigned to cluster <em>k</em>. Videos are divided into low- and high-imbalance groups using the median of this measure on each benchmark. As shown in Table&nbsp;VI, ProSEC achieves the highest &tau; in both high-imbalance groups, outperforming the size-weighted variant by 0.044 on SumMe and 0.019 on TVSum. Removing duration encoding reduces &tau; by 0.068 and 0.022, respectively. These advantages diminish or disappear in the low-imbalance groups, where the size-weighted variant performs best on TVSum. These findings suggest that separating uniform prototype referencing from duration encoding is particularly beneficial under pronounced scene-duration imbalance.
+          </p>
+        </div>
+      </div>
+
+      <!-- Diag Tab 2: Internal Representation Diagnostics -->
+      <div class="tab-panel" id="diag-mech">
+        <div class="fig-card">
+          <img src="static/images/fig_mechanism.png" alt="Mechanistic analysis of ProSEC including reference attention, score decomposition, and view gating weights">
+          <div class="fig-caption">
+            <strong>Fig. 4. Mechanistic analysis of ProSEC.</strong> <strong>(a)</strong> Reference attention with and without local exclusion on SumMe Video&nbsp;4. <strong>(b)</strong> Standardized base logits <em>s</em><sub>0</sub> and contrast residuals &Delta;<em>s</em> on SumMe Video&nbsp;2. <strong>(c)</strong> Average gating weights for appearance and temporal dynamics on SumMe and TVSum.
+          </div>
+        </div>
+
+        <div class="diag-points">
+          <div class="diag-point">
+            <strong>Effect of Local Temporal Exclusion</strong>
+            As illustrated in Fig.&nbsp;4(a), unmasked reference attention exhibits a pronounced diagonal concentration. On average, 43.4% and 29.1% of the attention weight falls within the local neighborhood (|<em>i</em>&minus;<em>j</em>|&le;8) on SumMe and TVSum, respectively. Local exclusion redirects attention to temporally distant references and improves &tau; by 0.042 on SumMe and 0.012 on TVSum (Table&nbsp;V), supporting its effectiveness in mitigating local temporal redundancy.
+          </div>
+          <div class="diag-point">
+            <strong>Temporal Complementarity and Adaptive Fusion</strong>
+            Fig.&nbsp;4(b) shows that the base logits <em>s</em><sub>0</sub> exhibit strong temporal continuity on SumMe Video&nbsp;2, with a lag-1 autocorrelation of 0.97. The contrast residuals &Delta;<em>s</em> exhibit a lower autocorrelation of 0.74 and sharper responses around several ground-truth importance peaks. As shown in Fig.&nbsp;4(c), the average gating weights for appearance and temporal dynamics are relatively balanced on SumMe (0.53/0.47) and favor appearance on TVSum (0.62/0.38). On VideoXum, temporal dynamics receive greater weight (0.37/0.63).
+          </div>
+        </div>
+      </div>
+
+      <!-- Diag Tab 3: Hyperparameter Sensitivity -->
+      <div class="tab-panel" id="diag-sens">
+        <div class="fig-card">
+          <img src="static/images/fig_sensitivity.png" alt="Hyperparameter sensitivity of ProSEC on SumMe and TVSum with respect to prototype count K, exclusion radius r, and subspace dimension d">
+          <div class="fig-caption">
+            <strong>Fig. 5. Hyperparameter sensitivity of ProSEC</strong> to <strong>(a)</strong> prototype count <em>K</em>, <strong>(b)</strong> temporal exclusion radius <em>r</em>, and <strong>(c)</strong> embedding dimension <em>d</em> on SumMe (top) and TVSum (bottom). Shaded regions indicate the default settings.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Qualitative Comparison -->
+  <section class="band band-alt" id="qualitative">
+    <div class="page-container">
+      <h2 class="section-heading">Qualitative Comparison</h2>
+
+      <div class="fig-card">
+        <img src="static/images/fig_qualitative.png" alt="Qualitative comparison on Video 2 from SumMe and Video 7 from TVSum showing importance curves and 15 percent summary selections">
+        <div class="fig-caption">
+          <strong>Fig. 6. Qualitative comparison of ProSEC and CSTA</strong> on <strong>(a)</strong> SumMe Video&nbsp;2 and <strong>(b)</strong> TVSum Video&nbsp;7. Normalized importance curves and summary selections under a 15% budget are shown. Blue, gray, and orange borders indicate highlights captured by ProSEC, ground-truth highlights missed or partially covered by ProSEC, and non-key frames selected by CSTA, respectively. Binary selections on TVSum are for visualization only.
+        </div>
+      </div>
+
+      <div class="qual-notes">
+        <div class="qual-note-card">
+          <h4>Qualitative Comparison</h4>
+          On SumMe Video&nbsp;2 (Fig.&nbsp;6(a)), CSTA assigns relatively high importance to repetitive post-landing footage (<em>t</em>&approx;285&ndash;315) while overlooking several informative moments during flight. ProSEC suppresses these redundant segments and captures four of the six ground-truth summary segments, including take-off, cliffside flight, parachute deployment, and canopy descent. On TVSum Video&nbsp;7 (Fig.&nbsp;6(b)), CSTA selects repetitive aerial views and routine traffic scenes. ProSEC assigns lower importance to these segments while highlighting distinct events, including the accident overview, collision close-up, and vehicle recovery. Its predicted importance peaks align more closely with human annotations.
+        </div>
+        <div class="qual-note-card">
+          <h4>Failure Analysis</h4>
+          In SumMe Video&nbsp;2, ProSEC misses the road touchdown (<em>t</em>&approx;245&ndash;254), possibly due to its visual similarity to earlier hillside scenes. In TVSum Video&nbsp;7, ProSEC only partially captures the eyewitness interview (<em>t</em>=241&ndash;244), whose significance largely depends on spoken testimony. These cases reveal the limitations of visual-only summarization when salient events exhibit weak visual distinctions or rely heavily on linguistic information.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="band" id="bibtex">
+    <div class="page-container">
+      <div class="narrow-container">
+        <h2 class="section-heading">BibTeX</h2>
+        <p class="section-lead">If you find this work useful for your research, please consider citing our paper.</p>
+        <div class="bibtex-box">
+          <button id="copy-bibtex-btn" class="copy-btn" onclick="copyBibTeX()" type="button" aria-label="Copy BibTeX">
+            <i class="fas fa-copy"></i>
+            <span>Copy</span>
+          </button>
+<pre><code id="bibtex-code">@article{prosec2026,
+  title   = {Prototype-Guided Self-Excluded Contrast Network for Video Summarization},
+  author  = {ProSEC Authors},
+  journal = {Manuscript under review},
+  year    = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="page-container">
+      <p>
+        This website is licensed under a <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0 License</a> and built upon the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a> (adapted from <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>).
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-backdrop" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Enlarged figure preview">
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <!-- Scroll to Top -->
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll to top" title="Back to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <script src="static/js/index.js"></script>
+</body>
+</html>
