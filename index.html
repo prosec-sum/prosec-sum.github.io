@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ProSEC: Prototype-Guided Self-Excluded Contrast Network for Video Summarization</title>
-  <meta name="description" content="ProSEC unifies duration-balanced global prototype context (BPCM) with context-guided self-excluded long-range frame contrast (SECM) for visual video summarization across SumMe, TVSum, VideoXum, and Mr. HiSum.">
+  <meta name="description" content="ProSEC integrates duration-balanced global scene modeling (BPCM) with fine-grained self-excluded temporal contrast (SECM) for visual video summarization across SumMe, TVSum, VideoXum, and Mr. HiSum.">
   <meta name="keywords" content="Video Summarization, ProSEC, Prototype Context Modeling, Self-Excluded Contrast, Spatiotemporal Modeling, SumMe, TVSum, VideoXum, Mr. HiSum">
 
   <!-- Open Graph / Social Preview -->
@@ -150,7 +150,7 @@
       <div class="fig-card">
         <img src="static/images/fig_architecture.png" alt="Architecture of ProSEC showing overall pipeline, Balanced Prototype Context Module (BPCM), and Self-Excluded Contrast Module (SECM)">
         <div class="fig-caption">
-          <strong>Fig. 2. Architecture of the proposed ProSEC.</strong> <strong>(a)</strong> Overall framework: dual-level gated fusion integrates global scene context and fine-grained frame contrast for frame importance prediction. <strong>(b)</strong> Balanced Prototype Context Module (BPCM): visually similar frames across non-contiguous segments are consolidated into compact prototypes, combining a uniformly weighted prototype reference with explicit duration encoding to generate context updates &Delta;<em>U</em> and context queries <em>Q</em>. <strong>(c)</strong> Self-Excluded Contrast Module (SECM): local temporal exclusion enables each frame to be contrasted with temporally distant references in appearance and local temporal dynamics, adaptively fused under prototype context <em>Q</em> to produce <em>Z</em>.
+          <strong>Fig. 2. Architecture of the proposed ProSEC.</strong> <strong>(a)</strong> Overall framework. Dual-level gated fusion integrates global scene context and fine-grained frame contrast for frame importance prediction. <strong>(b)</strong> Balanced Prototype Context Module (BPCM). Visually similar frames across non-contiguous segments are consolidated into compact prototypes. A uniformly weighted prototype reference is combined with explicit duration encoding to generate context updates &Delta;<em>U</em> and context queries <em>Q</em>. <strong>(c)</strong> Self-Excluded Contrast Module (SECM). Local temporal exclusion enables each frame to be contrasted with temporally distant references in terms of appearance and local temporal dynamics. Guided by the prototype context <em>Q</em>, the two complementary contrasts are adaptively fused to produce <em>Z</em>.
         </div>
       </div>
 
@@ -371,9 +371,9 @@
                 <th class="col-left">Model</th>
                 <th>Params (M)</th>
                 <th>MACs (G)</th>
-                <th>Infer (ms)</th>
-                <th>Train (ms)</th>
-                <th>VRAM Inf./Trn. (MB)</th>
+                <th>Inference (ms)</th>
+                <th>Training (ms)</th>
+                <th>Memory (MB)</th>
                 <th>SumMe &tau;&uarr;</th>
                 <th>TVSum &tau;&uarr;</th>
               </tr>
@@ -384,7 +384,7 @@
               <tr><td>SECM only</td><td>9.43</td><td>14.70</td><td>16.79</td><td>65.22</td><td>651.7 / 1916.7</td><td>0.223</td><td>0.201</td></tr>
               <tr><td>Frame-level MHSA</td><td>9.47</td><td>14.73</td><td>16.80</td><td>68.13</td><td>651.9 / 1920.2</td><td>0.269</td><td>0.206</td></tr>
               <tr><td>ProSEC (<em>d</em> = 16)</td><td>9.39</td><td>14.68</td><td>18.96</td><td>70.73</td><td>651.6 / 1915.3</td><td>0.258</td><td>0.204</td></tr>
-              <tr class="highlight-row"><td>ProSEC (<em>d</em> = 32, Full)</td><td>9.47</td><td>14.71</td><td>18.59</td><td>70.36</td><td>651.9 / 1917.9</td><td>0.299</td><td>0.214</td></tr>
+              <tr class="highlight-row"><td>ProSEC (<em>d</em> = 32)</td><td>9.47</td><td>14.71</td><td>18.59</td><td>70.36</td><td>651.9 / 1917.9</td><td>0.299</td><td>0.214</td></tr>
               <tr><td>ProSEC (<em>d</em> = 64)</td><td>9.67</td><td>14.79</td><td>19.32</td><td>71.04</td><td>652.7 / 1929.3</td><td>0.275</td><td>0.208</td></tr>
               <tr><td>ProSEC (<em>d</em> = 128)</td><td>10.27</td><td>15.01</td><td>18.80</td><td>70.44</td><td>655.1 / 1954.4</td><td>0.262</td><td>0.212</td></tr>
             </tbody>
@@ -397,7 +397,7 @@
   <!-- Robustness & Mechanistic Diagnostics (Interactive Tabs) -->
   <section class="band" id="diagnostics">
     <div class="page-container" data-tab-group="diagnostics">
-      <h2 class="section-heading">Robustness &amp; Mechanistic Diagnostics</h2>
+      <h2 class="section-heading">Mechanistic Analysis</h2>
 
       <div class="tab-bar" role="tablist">
         <button class="tab-btn is-active" data-tab-target="diag-stress" role="tab" aria-selected="true">Duration-Imbalance Stress Test &amp; Stratification</button>
@@ -471,7 +471,7 @@
           </div>
           <div class="diag-point">
             <strong>Temporal Complementarity and Adaptive Fusion</strong>
-            Fig.&nbsp;4(b) shows that the base logits <em>s</em><sub>0</sub> exhibit strong temporal continuity on SumMe Video&nbsp;2, with a lag-1 autocorrelation of 0.97. The contrast residuals &Delta;<em>s</em> exhibit a lower autocorrelation of 0.74 and sharper responses around several ground-truth importance peaks. As shown in Fig.&nbsp;4(c), the average gating weights for appearance and temporal dynamics are relatively balanced on SumMe (0.53/0.47) and favor appearance on TVSum (0.62/0.38). On VideoXum, temporal dynamics receive greater weight (0.37/0.63).
+            Fig.&nbsp;4(b) shows that the base logits <em>s</em><sub>0</sub> exhibit strong temporal continuity on SumMe Video&nbsp;2, with a lag-1 autocorrelation of 0.97. The contrast residuals &Delta;<em>s</em> exhibit a lower autocorrelation of 0.74 and sharper responses around several ground-truth importance peaks. The average lag-1 autocorrelation of &Delta;<em>s</em> is 0.59 on SumMe and 0.78 on TVSum, characterizing the temporal variations introduced by contrast-based refinement. As shown in Fig.&nbsp;4(c), the average gating weights for appearance and temporal dynamics are relatively balanced on SumMe (0.53/0.47) and favor appearance on TVSum (0.62/0.38). On VideoXum, temporal dynamics receive greater weight (0.37/0.63). Together with the ablation results in Table&nbsp;V, these observations support prototype-guided fusion of complementary visual cues.
           </div>
         </div>
       </div>
@@ -491,7 +491,7 @@
   <!-- Qualitative Comparison -->
   <section class="band band-alt" id="qualitative">
     <div class="page-container">
-      <h2 class="section-heading">Qualitative Comparison</h2>
+      <h2 class="section-heading">Qualitative Comparison and Failure Analysis</h2>
 
       <div class="fig-card">
         <img src="static/images/fig_qualitative.png" alt="Qualitative comparison on Video 2 from SumMe and Video 7 from TVSum showing importance curves and 15 percent summary selections">
@@ -525,7 +525,7 @@
             <span>Copy</span>
           </button>
 <pre><code id="bibtex-code">@article{prosec2026,
-  title   = {Prototype-Guided Self-Excluded Contrast Network for Video Summarization},
+  title   = {ProSEC: Prototype-Guided Self-Excluded Contrast Network for Video Summarization},
   author  = {ProSEC Authors},
   journal = {Manuscript under review},
   year    = {2026}
